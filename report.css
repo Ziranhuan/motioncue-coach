@@ -1,0 +1,56 @@
+#toReport,#swapSide,.inline{color:var(--lime);font-size:14px;font-weight:600;gap:4px;min-height:32px}
+#toReport,#jointTabs,#count{margin-left:auto}
+#toReport svg,#swapSide svg,.inline svg{width:16px;height:16px}
+#report{padding-bottom:40px}
+.briefing,.report-detail{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(320px,1fr);gap:32px}
+.briefing{align-items:start}
+.story{background:var(--panel);border-radius:8px;padding:20px 23px;min-width:0}
+#jointTabs,.source-line,.pose span,.drill,.change,.change span,.drill span{display:flex;align-items:center}
+#jointTabs{background:var(--bg);padding:3px;border-radius:6px}
+#jointTabs button{color:var(--muted);font-size:14px;width:42px;min-height:29px;border-radius:4px}
+#jointTabs button[aria-pressed=true]{color:var(--joint);background:#363c3f}
+#poses{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:20px 0;gap:6px}
+.pose{display:block;min-width:0;padding:4px 0 9px;border-radius:5px}
+.pose:hover{background:#ffffff0b}
+.pose canvas{display:block;width:100%;max-height:191px;object-fit:contain;aspect-ratio:180/215}
+.pose span{flex-direction:column;gap:4px;padding-top:6px}
+.pose strong{color:var(--joint);font:600 27px/1.35 var(--num)}
+.pose small{color:var(--muted);font:600 14px var(--num)}
+.source-line{justify-content:space-between;border-top:1px solid var(--line);padding-top:12px;color:var(--muted);font-size:13px}
+.finding{padding:14px 0}
+.finding p,.retest p{line-height:1.85;color:#c9d0d2;margin:12px 0}
+.finding h3{font-size:23px;line-height:1.5;margin:20px 0 8px}
+.finding #correction{color:var(--text);font-weight:600}
+.inline{margin-top:15px;gap:8px}
+.report-detail{margin-top:32px;padding-top:26px;border-top:1px solid var(--line);grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:5%}
+#count,.report-note,#safety{font-size:13px;color:var(--muted);line-height:1.7}
+#count{font-variant-numeric:tabular-nums}
+#drills,#changes{margin-top:10px}
+.drill,.change{width:100%;gap:16px;padding:14px 0;text-align:left}
+.drill+.drill,.change+.change{border-top:1px solid var(--line)}
+.drill{align-items:start;cursor:pointer;padding:20px 0}
+.drill input{appearance:none;width:21px;height:21px;border-radius:5px;margin:1px 0 0;border:1.5px solid #909b9f;cursor:pointer;flex:none;display:grid;place-content:center}
+.drill input:checked{background:var(--lime);border-color:var(--lime)}
+.drill input:checked:after{content:"";width:10px;height:5px;border:solid #17230b;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+.drill span,.change span{flex-wrap:wrap;flex:1;gap:5px 10px;justify-content:space-between}
+.drill small,.change small{width:100%;font-size:14px;color:#bbc3c6;line-height:1.7}
+.drill strong,.change strong{font-size:14px;color:var(--lime);font-weight:600}
+.change svg{color:var(--muted)}.change:hover b,.change:hover svg{color:var(--lime)}
+#safety{margin-top:12px}
+.retest{padding-top:14px;border-top:1px solid var(--line)}
+.retest h3{margin:0;font-size:16px}
+.retest p{font-size:14px;margin:6px 0}
+.report-note{border-top:1px solid var(--line);margin-top:24px;padding-top:18px}
+@media(max-width:1060px){.briefing{gap:20px;grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr)}.story{padding:16px}.finding{padding:2px 0}.finding h3{font-size:20px;margin-top:12px}.finding p{font-size:14px}.header-row{gap:22px}nav{gap:23px}}
+@media(max-width:925px){.briefing,.report-detail{grid-template-columns:minmax(0,1fr);gap:22px}.report-detail{margin-top:18px;padding-top:18px}.finding p{margin:5px 0}.inline{margin-top:4px}.report-detail>section+section{border-top:1px solid var(--line);padding-top:20px}}
+@media(max-width:760px){nav{gap:15px}nav svg.icon-svg{display:none}.header-row{gap:10px}}
+@media(max-width:650px){
+.header-row{flex-wrap:wrap;height:auto;padding-top:12px;row-gap:4px}.account{margin-left:auto}.brand span{display:block;font-size:15px}
+nav{order:3;width:100%;height:42px;justify-content:space-between;gap:0}nav button{font-size:14px;min-width:27%}nav svg.icon-svg{display:block;width:16px;height:16px}
+#poses{gap:0;margin:14px -7px}.story{padding:13px}.story h2{font-size:15px}.story .section-title{gap:6px}
+#jointTabs button{width:33px;min-height:29px;font-size:13px}.pose strong{font-size:20px}.pose b{font-size:13px}.pose small{font-size:11px}
+.source-line,#swapSide{font-size:12px}.source-line{padding-top:6px}.drill{padding:15px 0;gap:11px}
+#toReport{font-size:13px}
+}
+@media(max-width:365px){.story .section-title>svg,nav svg.icon-svg{display:none}.source-line{flex-wrap:wrap}.pose small{font-size:10px}}
+
