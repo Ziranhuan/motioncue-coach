@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101213">
+<title>MotionCue 动见 · 立定跳远</title>
+<link rel="icon" href="./logo.svg">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./report.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<header><div class="wrap header-row">
+  <div class="brand"><img src="./logo.svg" alt=""><strong>MotionCue</strong><span>动见</span></div>
+  <nav aria-label="工作区">
+    <button id="analysisTab" aria-current="page"><i data-icon="Activity"></i>动作分析</button>
+    <button id="reportTab" disabled><i data-icon="ClipboardList"></i>训练报告</button>
+    <button id="historyTab"><i data-icon="History"></i>训练记录</button>
+  </nav>
+  <div class="account"><button class="icon" id="help" title="拍摄与分析说明" aria-label="拍摄与分析说明"><i data-icon="CircleHelp"></i></button>
+    <span class="divider"></span><span class="avatar"><i data-icon="Footprints"></i></span><b>码上起跳</b></div>
+</div></header>
+<main class="wrap">
+  <div class="heading">
+    <h1 id="title">立定跳远</h1>
+    <label class="source select-wrap" id="sourceWrap"><select id="source" aria-label="切换视频"><option value="3">示例视频 01</option><option value="1">示例视频 02</option></select><i data-icon="ChevronDown"></i></label>
+    <div class="actions">
+      <button id="export" class="secondary" title="导出分析报告" aria-label="导出分析报告" disabled><i data-icon="FileDown"></i><span>导出报告</span></button>
+      <button class="primary" id="upload"><i data-icon="Upload"></i>导入视频</button>
+      <input type="file" hidden id="file" accept="video/*">
+    </div>
+  </div>
+  <div id="analysis" class="workspace">
+    <div class="playback">
+      <section id="player" aria-label="动作回放">
+        <div id="stage">
+          <video id="video" playsinline muted preload="auto" disablepictureinpicture></video>
+          <canvas id="overlay" aria-hidden="true"></canvas>
+          <div class="screen-tag" id="phaseTag"><span></span><b id="phase">起跳</b></div>
+          <button id="bones" class="screen-tag" role="switch" aria-checked="true">骨架叠加<span class="switch"></span></button>
+          <div id="loading" role="status">正在载入动作…</div>
+        </div>
+        <div class="controls">
+          <div class="timeline"><div class="rail"><div class="fill"></div><div id="ticks"></div></div>
+            <input type="range" value="0" min="0" max="100" id="seek" aria-label="播放进度"></div>
+          <div class="transport">
+            <button class="icon" id="prev" aria-label="上一帧" title="上一帧"><i data-icon="StepBack"></i></button>
+            <button class="icon" id="play" aria-label="播放" title="播放"><i data-icon="Play"></i></button>
+            <button class="icon" id="next" aria-label="下一帧" title="下一帧"><i data-icon="StepForward"></i></button>
+            <div class="time"><b id="now">00:00.00</b><span>/</span><span id="duration">00:00.00</span></div>
+            <label class="speed select-wrap"><select id="speed" aria-label="播放速度">
+              <option value="0.25">0.25×</option><option value="0.5" selected>0.5×</option><option value="0.75">0.75×</option><option value="1">1.0×</option><option value="1.5">1.5×</option>
+            </select><i data-icon="ChevronDown"></i></label>
+            <button class="icon" id="loop" title="循环播放" aria-label="循环播放" aria-pressed="false"><i data-icon="Repeat"></i></button>
+            <button class="icon" id="full" title="全屏回放" aria-label="全屏回放"><i data-icon="Maximize"></i></button>
+          </div>
+        </div>
+      </section>
+      <section class="phases">
+        <div class="section-title"><i data-icon="Film"></i><h2 id="phaseHeading">关键帧</h2>
+          <div class="stepper"><button class="icon" id="earlier" title="上一个关键帧" aria-label="上一个关键帧"><i data-icon="ChevronLeft"></i></button>
+          <button class="icon" id="later" title="下一个关键帧" aria-label="下一个关键帧"><i data-icon="ChevronRight"></i></button></div>
+        </div>
+        <div id="strip"></div>
+      </section>
+    </div>
+    <aside>
+      <section class="angles">
+        <div class="section-title"><i data-icon="ChartSpline"></i><h2>关节角度</h2>
+          <div id="side" role="group" aria-label="测量侧"><button data-side="0" aria-pressed="false">左侧</button><button data-side="1" aria-pressed="true">右侧</button></div>
+        </div>
+        <div id="charts"></div>
+      </section>
+      <section class="coach">
+        <div class="section-title"><i data-icon="Sparkles"></i><h2>动作提示</h2><button id="toReport" disabled>查看训练报告<i data-icon="ChevronRight"></i></button></div>
+        <p id="tip"></p>
+      </section>
+    </aside>
+  </div>
+  <section id="report" hidden aria-label="训练报告">
+    <div class="briefing">
+      <div class="story">
+        <div class="section-title"><i data-icon="ScanLine"></i><h2 id="storyTitle">五阶段动作分解</h2>
+          <div id="jointTabs" role="group" aria-label="观察关节">
+            <button aria-pressed="true">膝</button><button aria-pressed="false">髋</button><button aria-pressed="false">肘</button>
+          </div>
+        </div>
+        <div id="poses"></div>
+        <div class="source-line"><span id="coverage"></span><button id="swapSide"><i data-icon="MoveHorizontal"></i><span></span></button></div>
+      </div>
+      <section class="finding">
+        <div class="section-title"><i data-icon="Sparkles"></i><h2>本次重点</h2></div>
+        <h3 id="priority"></h3><p id="evidence"></p><p id="correction"></p>
+        <button id="checkFrame" class="inline"></button>
+      </section>
+    </div>
+    <div class="report-detail">
+      <section id="plan"><div class="section-title"><i data-icon="Dumbbell"></i><h2>下一次训练</h2><span id="count"></span></div>
+        <div id="drills"></div><p id="safety"></p>
+      </section>
+      <section>
+        <div class="section-title"><i data-icon="ChartSpline"></i><h2 id="detailsTitle">阶段观察</h2></div>
+        <div id="changes"></div>
+        <div class="retest"><h3>复拍要点</h3><p id="retest"></p></div>
+      </section>
+    </div>
+    <p class="report-note">动作图依据视频关键点绘制。单侧二维夹角会受机位和遮挡影响，训练量可按体感调整。</p>
+  </section>
+  <section id="history" hidden><div id="records"></div></section>
+</main>
+<dialog id="modal"><div class="modal-title"><h2 id="dialogTitle"></h2><button class="icon" id="close" title="关闭" aria-label="关闭"><i data-icon="X"></i></button></div>
+<div id="body"></div><div id="dialogActions"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
