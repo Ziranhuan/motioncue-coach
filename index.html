@@ -37,8 +37,11 @@
         <div id="stage">
           <video id="video" playsinline muted preload="auto" disablepictureinpicture></video>
           <canvas id="overlay" aria-hidden="true"></canvas>
-          <div class="screen-tag" id="phaseTag"><span></span><b id="phase">起跳</b></div>
-          <button id="bones" class="screen-tag" role="switch" aria-checked="true">骨架叠加<span class="switch"></span></button>
+          <div class="screen-tag" id="phaseTag"><span id="phaseIndex"></span><b id="phase">起跳</b></div>
+          <div class="screen-tag layers">
+            <button id="trail" role="switch" aria-checked="true" title="显示从后摆到落地的髋部轨迹">髋部轨迹<span class="switch"></span></button>
+            <button id="bones" role="switch" aria-checked="true">骨架<span class="switch"></span></button>
+          </div>
           <div id="loading" role="status">正在载入动作…</div>
         </div>
         <div class="controls">
@@ -58,7 +61,7 @@
         </div>
       </section>
       <section class="phases">
-        <div class="section-title"><i data-icon="Film"></i><h2 id="phaseHeading">关键帧</h2>
+        <div class="section-title"><i data-icon="Film"></i><h2 id="phaseHeading">动作分解</h2>
           <div class="stepper"><button class="icon" id="earlier" title="上一个关键帧" aria-label="上一个关键帧"><i data-icon="ChevronLeft"></i></button>
           <button class="icon" id="later" title="下一个关键帧" aria-label="下一个关键帧"><i data-icon="ChevronRight"></i></button></div>
         </div>
@@ -73,20 +76,22 @@
         <div id="charts"></div>
       </section>
       <section class="coach">
-        <div class="section-title"><i data-icon="Sparkles"></i><h2>动作提示</h2><button id="toReport" disabled>查看训练报告<i data-icon="ChevronRight"></i></button></div>
-        <p id="tip"></p>
+        <div class="section-title"><i data-icon="Sparkles"></i><h2 id="cueTitle">动作提示</h2><button id="toReport" disabled>训练报告<i data-icon="ChevronRight"></i></button></div>
+        <div class="cueRow"><div id="cuePose" aria-hidden="true"></div><p id="tip"></p></div>
       </section>
     </aside>
   </div>
   <section id="report" hidden aria-label="训练报告">
     <div class="briefing">
       <div class="story">
-        <div class="section-title"><i data-icon="ScanLine"></i><h2 id="storyTitle">五阶段动作分解</h2>
+        <div class="section-title"><i data-icon="ScanLine"></i><h2 id="storyTitle">动作分解</h2>
+          <div id="poseMode" role="group" aria-label="分解图显示方式"><button aria-pressed="true">实拍</button><button aria-pressed="false">示意</button></div>
           <div id="jointTabs" role="group" aria-label="观察关节">
             <button aria-pressed="true">膝</button><button aria-pressed="false">髋</button><button aria-pressed="false">肘</button>
           </div>
         </div>
         <div id="poses"></div>
+        <div id="comparison"><span id="interval"></span><div id="delta"></div></div>
         <div class="source-line"><span id="coverage"></span><button id="swapSide"><i data-icon="MoveHorizontal"></i><span></span></button></div>
       </div>
       <section class="finding">
@@ -97,6 +102,7 @@
     </div>
     <div class="report-detail">
       <section id="plan"><div class="section-title"><i data-icon="Dumbbell"></i><h2>下一次训练</h2><span id="count"></span></div>
+        <progress id="planProgress" aria-label="训练进度" value="0" max="3"></progress>
         <div id="drills"></div><p id="safety"></p>
       </section>
       <section>

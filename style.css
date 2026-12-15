@@ -54,9 +54,14 @@ option{background:var(--panel);color:var(--text)}
 video,#overlay{position:absolute;inset:0;height:100%;width:100%;object-fit:contain;pointer-events:none}
 #loading{position:absolute;inset:0;background:#111517;display:grid;place-content:center;color:#d8ded8;text-align:center;padding:18px}
 .screen-tag{position:absolute;top:16px;height:34px;border-radius:6px;background:rgba(12,15,16,.82);color:white;font-size:13px;gap:9px;padding:0 12px}
-#phaseTag{left:16px;pointer-events:none}
-#phaseTag span{width:7px;height:7px;border-radius:50%;background:var(--lime)}
-#bones{right:16px;cursor:pointer}
+#phaseTag{left:16px;pointer-events:none;padding-left:0;overflow:hidden;padding-right:15px;font-size:15px}
+#phaseIndex{display:grid;place-items:center;background:var(--lime);font:italic 800 20px var(--num);color:#132009;height:100%;width:46px;clip-path:polygon(0 0,100% 0,80% 100%,0 100%);padding-right:6px}
+.layers{right:16px;gap:15px}
+.layers button{height:100%}
+.layers button+button{position:relative}
+.layers button+button:before{content:"";height:15px;border-left:1px solid #ffffff42;margin-right:5px}
+.layers button[hidden]+button:before{display:none}
+#stage:has(#phaseIndex[hidden]) #phaseTag{padding-left:12px}
 .switch{background:#555e62;width:30px;padding:3px;border-radius:16px}
 .switch:after{content:"";display:block;width:12px;height:12px;border-radius:50%;background:white;transition:transform .2s}
 [aria-checked=true] .switch{background:var(--lime)}
@@ -91,6 +96,8 @@ video,#overlay{position:absolute;inset:0;height:100%;width:100%;object-fit:conta
 #strip{margin-top:13px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .frame{display:block;text-align:left;min-width:0;color:#d2d7da}
 .frame .still{display:block;position:relative;overflow:hidden;border-radius:7px;aspect-ratio:16/9;background:#23282c}
+.still em{position:absolute;left:0;top:0;font:italic 800 14px var(--num);color:white;padding:2px 10px 3px 6px;background:#080c0dcc;clip-path:polygon(0 0,100% 0,78% 100%,0 100%)}
+.frame[aria-pressed=true] em{background:var(--lime);color:#142110}
 .frame .still:after{content:"";position:absolute;inset:0;border:2px solid transparent;border-radius:7px}
 .frame canvas{width:100%;height:100%;object-fit:contain;display:block;opacity:.78}
 .frame .caption{display:flex;align-items:center;justify-content:space-between;gap:3px;margin-top:8px;padding:0 2px;font-size:14px}
@@ -108,16 +115,21 @@ aside{display:flex;flex-direction:column;gap:16px}
 .metric{position:relative;display:flex;flex-direction:column;justify-content:center;padding:14px 0 12px;gap:8px}
 .metric+.metric{border-top:1px solid var(--line)}
 .metric:last-child{padding-bottom:0}
-.metric-head{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600}
+.metric-head{justify-content:start;gap:9px;font-size:15px;font-weight:600}
+.metric-head:hover,.metric-head[aria-pressed=true]{color:var(--color)}
+.metric-head[aria-pressed=true] .dot{outline:1px solid var(--color);outline-offset:3px}
 .dot{height:9px;width:9px;border-radius:100%;background:var(--color)}
 .metric output{font:600 30px/1 var(--num);color:var(--color);margin-left:auto}
 .plot{position:relative;flex:1;min-height:62px;max-height:100px;cursor:crosshair;touch-action:pan-y;margin:3px 6px 0 38px}
 .plot canvas{width:100%;height:100%;position:absolute;inset:0}
 .axis{position:absolute;right:calc(100% + 9px);transform:translateY(-50%);font:600 12px var(--num);color:var(--muted)}
 .xaxis{font:600 12px var(--num);display:flex;justify-content:space-between;margin-left:38px;color:var(--muted)}
-.coach{min-height:139px}
-#coachPhase{font-size:13px;color:var(--lime)}
-.coach p{margin-top:13px;color:#c5ccce;line-height:1.85;font-size:14px;text-wrap:pretty}
+.coach{min-height:139px;background:#1b211e}
+.cueRow{display:flex;align-items:center;gap:12px;margin-top:8px}
+#cuePose{width:18%;max-width:78px;flex:none}
+#cuePose canvas{display:block;width:100%}
+.coach p{color:#d3dad9;line-height:1.75;font-size:14px;text-wrap:pretty}
+#cueTitle{font-size:16px}
 dialog{border:1px solid #42474a;border-radius:8px;max-width:min(440px,92%);width:100%;background:#1c2023;color:var(--text);padding:22px 24px}
 dialog::backdrop{background:#040606bf}
 .modal-title,.record{justify-content:space-between;gap:10px}
@@ -145,7 +157,8 @@ nav{gap:16px}nav button{font-size:13px}nav svg.icon-svg{display:none}.account .i
 #export span{display:none}#export{padding:0;width:35px}
 .controls{padding:0 10px 8px}.transport{gap:2px}.transport button.icon{height:29px;width:29px}.transport svg.icon-svg{width:16px;height:16px}
 #play{width:32px;height:32px}.time{font-size:12px;gap:4px;margin-left:4px}.speed{font-size:13px}.speed select{padding:0 18px 0 4px}.speed svg.icon-svg{right:1px;width:13px}
-.screen-tag{top:9px;font-size:11px;gap:6px;padding:0 8px;height:27px}#phaseTag{left:9px}#bones{right:9px}.switch{width:26px}.switch:after{width:10px;height:10px}[aria-checked=true] .switch:after{transform:translateX(10px)}
+.screen-tag{top:8px;font-size:11px;gap:6px;padding:0 8px;height:28px}#phaseTag{left:8px;font-size:12px;padding-right:8px}#phaseIndex{font-size:15px;width:31px}.layers{right:8px;gap:8px}.layers button{gap:5px}.layers button+button:before{margin-right:3px}.switch{width:26px}.switch:after{width:10px;height:10px}[aria-checked=true] .switch:after{transform:translateX(10px)}
+.still em{font-size:11px;padding:1px 7px 2px 4px}
 .phases{margin-top:15px}#strip{gap:6px;margin-top:8px}.frame .caption{justify-content:center;flex-direction:column;margin-top:5px;font-size:13px}
 .frame .still{aspect-ratio:1.18}.frame canvas{object-fit:cover}.frame .still,.frame .still:after{border-radius:5px}
 .angles,.coach{padding:16px}.plot{min-height:64px}.metric output{font-size:26px}
@@ -163,6 +176,23 @@ nav{gap:16px}nav button{font-size:13px}nav svg.icon-svg{display:none}.account .i
   .phases{margin-top:12px}#strip{margin-top:7px;gap:9px}.frame .caption{margin-top:4px}
   .angles,.coach{padding:14px 18px}.coach{min-height:0}.coach p{margin-top:8px;line-height:1.65}
   aside{gap:12px}.plot{min-height:48px}.metric{gap:5px;padding:10px 0}.metric output{font-size:25px}
+}
+@media(max-width:925px){
+  #charts{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto 100px auto;column-gap:6px;row-gap:7px;margin-top:11px}
+  .metric{display:contents}
+  .metric-head{grid-row:1;justify-content:center;gap:6px;padding:8px 0;border-bottom:2px solid var(--line);font-size:14px}
+  .metric .dot{display:none}.metric output{font-size:23px;margin:0}
+  .metric-head[aria-pressed=true]{border-color:var(--color)}
+  .metric-head[aria-pressed=false]~*{display:none}
+  .plot,.xaxis{grid-column:1/-1}.plot{grid-row:2}.xaxis{grid-row:3}
+  .coach{min-height:0}.cueRow{margin-top:3px}
+}
+@media(max-width:450px){
+  .metric-head{font-size:12px;gap:4px}.metric output{font-size:19px}
+  #charts{grid-template-rows:auto 70px auto;column-gap:3px}
+  .angles,.coach{padding:12px 14px}#cueTitle{font-size:14px}
+  .coach p{font-size:13px}.cueRow{gap:9px}
+  .workspace{gap:14px}aside{gap:12px}
 }
 @media(prefers-reduced-motion:reduce){*,*:after{transition:none!important}}
 
