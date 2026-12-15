@@ -1,7 +1,7 @@
 import {joints} from './motion.js';
 
 // Normalize only position and scale so that the measured angle stays unchanged.
-export function poseDiagram(frame,aspect,side,joint,valid){
+export function poseDiagram(frame,aspect,side,joint,valid,photo){
   const canvas=document.createElement('canvas');
   canvas.width=360;canvas.height=430;canvas.setAttribute('aria-hidden','true');
   const c=canvas.getContext('2d');c.scale(2,2);
@@ -16,7 +16,7 @@ export function poseDiagram(frame,aspect,side,joint,valid){
     c.strokeStyle=tone;c.lineWidth=width;c.lineCap='round';
     c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();
   };
-  draw([9,202],[171,202],'#475053',1);
+  if(!photo)draw([9,202],[171,202],'#475053',1);
   if(!frame){
     c.fillStyle='#abb1b3';c.font='18px sans-serif';c.textAlign='center';
     c.fillText('未识别',90,110);
@@ -31,6 +31,25 @@ export function poseDiagram(frame,aspect,side,joint,valid){
   const scale=Math.min(146/(Math.max(...xs)-Math.min(...xs)),174/(max-Math.min(...ys)));
   if(!Number.isFinite(scale))return canvas;
   const q=p.map(a=>a&&[90+(a[0]-cx)*scale,196+(a[1]-max)*scale]);
+  if(photo){
+    const zoom=Math.max(180/aspect,215,Math.min(scale,350));
+    const left=Math.min(0,Math.max(180-aspect*zoom,90-cx*zoom));
+    const top=Math.min(0,Math.max(215-zoom,108-(Math.min(...ys)+max)*zoom/2));
+    c.drawImage(photo,left,top,aspect*zoom,zoom);
+    c.fillStyle='#09121935';c.fillRect(0,0,180,215);
+    const coords=p.map(a=>a&&[left+a[0]*zoom,top+a[1]*zoom]);
+    for(const [a,b] of [[11,23],[11,13],[13,15],[23,25],[25,27],[27,31]]){
+      draw(coords[a+side],coords[b+side],'#102319a8',4);
+      draw(coords[a+side],coords[b+side],'#f4f8e9',2);
+    }
+    for(const id of [11,13,15,23,25,27,31])mark(coords[id+side],2.8,'#fff','#28332b',1);
+    if(valid){
+      const [a,b,d]=joints[joint].ids.map(i=>coords[i+side]);
+      draw(a,b,color,3.5);draw(b,d,color,3.5);
+      mark(b,9,color+'4d',color,1.8);mark(b,3,'#fff','#14200f',1);
+    }
+    return canvas;
+  }
   const mid=(a,b)=>a&&b?[(a[0]+b[0])/2,(a[1]+b[1])/2]:a||b;
   const shoulder=mid(q[11],q[12]),head=mid(q[7],q[8])||q[0];
   draw(shoulder,head,'#88959a',6);

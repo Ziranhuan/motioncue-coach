@@ -13,7 +13,7 @@ const examples={
   '1':{name:'示例视频 02',steps:[38,62,76,80,92]}
 };
 let current, series=[], side=1, bones=true, pos=0, generation=0, anim, objectURL, toastTimer;
-let busy=false;
+let busy=false,joint=0,showTrail=true,photoMode=true,hipPath,poseKey;
 const last=()=>current.frames.length-1;
 const at=i=>i/current.fps;
 const aspect=()=>v.videoWidth/v.videoHeight;
@@ -44,23 +44,28 @@ $('help').onclick=()=>dialog('拍摄与分析说明',
 const panels=joints.map(({name,color},k)=>{
   const el=document.createElement('div');
   el.className='metric';el.style.setProperty('--color',color);
-  el.innerHTML='<div class="metric-head"><span class="dot"></span>'+name+'<output></output></div>'+
+  el.innerHTML='<button class="metric-head" title="在画面中标注'+name+'" aria-pressed="'+(k===joint)+'"><span class="dot"></span>'+name+'<output></output></button>'+
     '<div class="plot" tabindex="0" role="slider" aria-label="'+name+'曲线回放" aria-valuemin="0">'+
     '<span class="axis" style="top:5px">180°</span><span class="axis" style="top:50%">90°</span>'+
     '<span class="axis" style="top:calc(100% - 5px)">0°</span><canvas></canvas></div><div class="xaxis"></div>';
   $('charts').append(el);
+  const head=el.querySelector('button');
+  head.onclick=()=>{joint=k;render()};
   const plot=el.querySelector('.plot');
   const move=e=>{
     if(!current||busy)return;
+    joint=k;
     const box=plot.getBoundingClientRect();
     seek(Math.round((e.clientX-box.left-5)/(box.width-10)*last()));
   };
   plot.onpointerdown=e=>{plot.setPointerCapture(e.pointerId);move(e)};
   plot.onpointermove=e=>{if(plot.hasPointerCapture(e.pointerId))move(e)};
-  return {plot,canvas:plot.querySelector('canvas'),output:el.querySelector('output'),axis:el.querySelector('.xaxis'),color};
+  return {head,plot,canvas:plot.querySelector('canvas'),output:el.querySelector('output'),axis:el.querySelector('.xaxis'),color};
 });
 
 function calculate(){
+  hipPath=current.generic?null:current.frames.slice(current.steps[1],current.steps[4]+1).map(f=>f?.[23+side]);
+  $('trail').hidden=current.generic||!hipPath.some(p=>p&&!(p[2]<.4));
   series=joints.map(j=>current.frames.map(f=>angle(f,j.ids,side,aspect())));
   for(const panel of panels){
     panel.plot.setAttribute('aria-valuemax',last());
@@ -80,9 +85,19 @@ function render(i=pos){
   player.style.setProperty('--progress',pos/last()*100+'%');
   $('now').textContent=time(at(pos));
   $('phase').textContent=frame?label(phase):'未识别到人体';
+  $('phaseIndex').hidden=!frame;
+  $('phaseIndex').textContent='0'+(phase+1);
+  $('cueTitle').textContent=current.generic?'画面观察':['前摆 · 双臂同步','后摆 · 屈髋蓄力','起跳 · 摆臂蹬地','腾空 · 收腿','落地 · 屈膝缓冲'][phase];
   $('tip').textContent=observation(phase,shown,side,current.generic);
-  skeleton($('overlay'),v,bones&&frame,aspect(),side,shown[0]);
+  const key=[generation,phase,side,joint].join('-');
+  if(key!==poseKey){
+    const i=current.steps[phase];
+    $('cuePose').replaceChildren(poseDiagram(current.frames[i],aspect(),side,joint,series[joint][i]!=null));
+    poseKey=key;
+  }
+  skeleton($('overlay'),v,bones&&frame,aspect(),side,joint,shown[joint],showTrail&&frame&&hipPath);
   panels.forEach((p,k)=>{
+    p.head.setAttribute('aria-pressed',joint===k);
     p.output.textContent=degrees(shown[k]);
     p.plot.setAttribute('aria-valuenow',pos);
     p.plot.setAttribute('aria-valuetext',time(at(pos))+' '+degrees(shown[k]));
@@ -135,6 +150,7 @@ $('later').onclick=()=>seek(current.steps.find(n=>n>pos)??last());
 $('speed').onchange=()=>v.playbackRate=Number($('speed').value);
 $('loop').onclick=()=>{v.loop=!v.loop;$('loop').setAttribute('aria-pressed',v.loop)};
 $('bones').onclick=()=>{bones=!bones;$('bones').setAttribute('aria-checked',bones);render()};
+$('trail').onclick=()=>{showTrail=!showTrail;$('trail').setAttribute('aria-checked',showTrail);render()};
 $('side').onclick=e=>{
   if(e.target.dataset.side==null||!current||busy)return;
   side=Number(e.target.dataset.side);
@@ -170,9 +186,9 @@ async function thumbnails(url,token){
       await frameAt(other,at(i)+.0001);
       if(token!==generation)return;
       const b=document.createElement('button');b.className='frame';
-      b.innerHTML='<span class="still"><canvas></canvas></span><span class="caption"><b>'+label(k)+'</b><small>'+time(at(i))+'</small></span>';
+      b.innerHTML='<span class="still"><canvas></canvas><em>0'+(k+1)+'</em></span><span class="caption"><b>'+label(k)+'</b><small>'+time(at(i))+'</small></span>';
       const canvas=b.querySelector('canvas');
-      canvas.width=400;canvas.height=Math.round(400/aspect());
+      canvas.width=Math.min(960,v.videoWidth);canvas.height=Math.round(canvas.width/aspect());
       canvas.setAttribute('aria-hidden','true');
       canvas.getContext('2d').drawImage(other,0,0,canvas.width,canvas.height);
       const f=current.frames[i];
@@ -225,7 +241,7 @@ async function load(data){
     $('source').value=data.id;
     $('duration').textContent=time(v.duration);
     $('speed').onchange();
-    $('phaseHeading').textContent=data.generic?'时间取样':'关键帧';
+    $('phaseHeading').textContent=data.generic?'时间取样':'动作分解';
     $('seek').max=last();
     for(const i of data.steps){
       const tick=document.createElement('span');tick.style.left=(i/last()*100)+'%';$('ticks').append(tick);
@@ -316,7 +332,6 @@ async function history(){
   }catch{$('records').innerHTML='<p class="empty">本地存储不可用，请检查浏览器隐私设置。</p>'}
 }
 $('historyTab').onclick=history;
-let joint=0;
 const finished=new Map();
 function openFrame(i){
   workspace();seek(i);window.scrollTo(0,0);
@@ -332,7 +347,10 @@ function showReport(){
   window.history.replaceState(null,'',location.pathname+location.search+'#report');
   $('title').textContent='训练报告';
   const r=report(current,series,side);
-  $('storyTitle').textContent=current.generic?'动作取样':'五阶段动作分解';
+  $('storyTitle').textContent=current.generic?'动作取样':'动作分解';
+  [...$('poseMode').children].forEach((b,k)=>{
+    b.setAttribute('aria-pressed',photoMode===(k===0));b.onclick=()=>{photoMode=k===0;showReport()};
+  });
   $('report').style.setProperty('--joint',joints[joint].color);
   [...$('jointTabs').children].forEach((b,k)=>{
     b.setAttribute('aria-pressed',joint===k);b.onclick=()=>{joint=k;showReport()};
@@ -340,13 +358,24 @@ function showReport(){
   $('coverage').textContent=r.limb+'侧 · 髋膝可读帧占比 '+r.coverage+'%';
   $('swapSide').querySelector('span').textContent='切换到'+(side?'左':'右')+'侧';
   $('swapSide').onclick=()=>{$('side').children[1-side].click();showReport()};
-  $('poses').replaceChildren(...r.rows.map(({i,phase,time,angles})=>{
+  $('poses').replaceChildren(...r.rows.map(({i,phase,time,angles},k)=>{
     const b=button('',()=>openFrame(i),'pose');
     b.title='回看'+phase+' '+time;
-    b.append(poseDiagram(current.frames[i],aspect(),side,joint,angles[joint]!=null));
+    const image=photoMode?$('strip').children[k].querySelector('canvas'):null;
+    b.classList.toggle('photo',!!image);
+    b.classList.toggle('focus',!!r.key&&k===r.focus);
+    b.append(poseDiagram(current.frames[i],aspect(),side,joint,angles[joint]!=null,image));
     const desc=document.createElement('span');desc.innerHTML='<b>'+phase+'</b><strong>'+degrees(angles[joint])+'</strong><small>'+time+'</small>';
     b.append(desc);return b;
   }));
+  const end=r.rows[r.focus],start=r.rows[r.focus-1];
+  const a=start.angles[joint],b=end.angles[joint];
+  $('comparison').hidden=!r.key||a==null||b==null;
+  if(!$('comparison').hidden){
+    $('interval').textContent=start.phase+' → '+end.phase+' · '+at(end.i-start.i).toFixed(2)+' 秒';
+    const change=Math.round(b)-Math.round(a);
+    $('delta').innerHTML='<span>'+r.limb+joints[joint].name[0]+'</span><b>'+degrees(a)+' → '+degrees(b)+'</b><strong>'+(change>0?'+':'')+change+'°</strong>';
+  }
   $('priority').textContent=r.title;$('evidence').textContent=r.reason;$('correction').textContent=r.cue;
   $('checkFrame').innerHTML=icon('Play')+'回看'+r.rows[r.focus].phase+' · '+r.rows[r.focus].time;
   $('checkFrame').onclick=()=>openFrame(current.steps[r.focus]);
@@ -359,7 +388,10 @@ function showReport(){
   const key=current.id+'-'+r.key;
   if(!finished.has(key))finished.set(key,new Set());
   const done=finished.get(key);
-  const update=()=>$('count').textContent='已完成 '+done.size+' / '+r.drills.length;
+  const update=()=>{
+    $('count').textContent='已完成 '+done.size+' / '+r.drills.length;
+    $('planProgress').max=r.drills.length||1;$('planProgress').value=done.size;
+  };
   $('drills').replaceChildren(...r.drills.map(([name,dose,desc],i)=>{
     const l=document.createElement('label');l.className='drill';
     l.innerHTML='<input type="checkbox"><span><b>'+name+'</b><strong>'+dose+'</strong><small>'+desc+'</small></span>';
