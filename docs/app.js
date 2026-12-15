@@ -88,7 +88,7 @@ function render(i=pos){
   $('phaseIndex').hidden=!frame;
   $('phaseIndex').textContent='0'+(phase+1);
   $('cueTitle').textContent=current.generic?'画面观察':['前摆 · 双臂同步','后摆 · 屈髋蓄力','起跳 · 摆臂蹬地','腾空 · 收腿','落地 · 屈膝缓冲'][phase];
-  $('tip').textContent=observation(phase,shown,side,current.generic);
+  $('tip').textContent=observation(phase,shown,side,current.generic,joint);
   const key=[generation,phase,side,joint].join('-');
   if(key!==poseKey){
     const i=current.steps[phase];

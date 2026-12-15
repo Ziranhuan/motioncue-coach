@@ -51,17 +51,17 @@ export function milestones(frames,fps){
   return steps.every((v,i)=>at(v)&&(!i||v>steps[i-1]))?{steps,generic:false}:fallback;
 }
 
-export function observation(stage,values,side,generic){
-  const label=side?'右':'左';
-  const [knee,hip,elbow]=values;
-  if (knee==null || hip==null)return '这一帧的髋部或膝部不够清晰。换到相邻画面，或切换到身体的另一侧查看。';
-  if(generic)return '这一帧的'+label+'膝角度为 '+degrees(knee)+'。未识别到完整的跳跃，已从可见画面中选取五帧。';
-  return [
-    '此时'+label+'肘夹角为 '+degrees(elbow)+'。回看手臂前摆到最高点的时刻，观察两臂是否同步。',
-    '此时'+label+'髋夹角为 '+degrees(hip)+'。慢放观察手臂向后摆动时，髋部和膝部是否同时弯曲。',
-    '此时'+label+'膝夹角为 '+degrees(knee)+'。对照前后几帧，看看双臂向前上方摆动时，髋部和膝部是否同步伸展。',
-    '此时'+label+'髋夹角为 '+degrees(hip)+'。对照起跳画面，观察双腿从向后伸展到向前收回的过程。',
-    '此时'+label+'膝夹角为 '+degrees(knee)+'。回看双脚触地前后的画面，观察膝部弯曲和身体重心的变化。'
+export function observation(stage,values,side,generic,joint=0){
+  const label=(side?'右':'左')+joints[joint].name[0];
+  if(values[joint]==null)return '这一帧的'+label+'不够清晰。可查看相邻画面，或切换到身体另一侧。';
+  const readout='此时'+label+'夹角为 '+degrees(values[joint])+'。';
+  if(generic)return readout+'未识别到完整跳跃，已从可见画面中选取五帧。';
+  return readout+[
+    '回看手臂前摆到最高点的时刻，观察两臂是否同步。',
+    '慢放观察手臂向后摆动时，髋部和膝部是否同时弯曲。',
+    '双臂向前上方摆动时，髋部和膝部有没有一起伸展？',
+    '对照起跳画面，观察双腿从向后伸展到向前收回的过程。',
+    '回看双脚触地前后的画面，观察膝部弯曲和身体重心的变化。'
   ][stage];
 }
 
