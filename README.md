@@ -6,7 +6,7 @@
 
 ## 本机演示
 
-在 Windows 上安装 Python 3 后双击 `start-demo.cmd`，或在项目根目录运行 `python tools/serve_demo.py --open`。所有网页资源均在 `docs` 内，无需在线模型接口。发布时在项目根目录运行 `git subtree push --prefix docs origin gh-pages`，把静态文件同步到 `gh-pages` 分支根目录。
+在 Windows 上安装 Python 3 后双击 `start-demo.cmd`，或在项目根目录运行 `python tools/serve_demo.py --open`。所有网页资源均在 `docs` 内，无需在线模型接口。推送 `main` 分支的网页更新后，GitHub Actions 会把 `docs` 目录发布到 Pages。可在 Actions 的 Publish MotionCue 页面查看部署状态。
 
 ## 体验流程
 
